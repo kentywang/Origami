@@ -1,0 +1,50 @@
+name: Feature request
+description: Suggest something Origami could do, or do better.
+title: "Feature: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Origami is deliberately small. Please check ROADMAP.md first: the idea may already be planned, or listed under "Not planned" with the reason.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the situation, not the solution. What is awkward or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like to happen?
+      description: How you imagine it working, including the gesture or setting involved.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you have tried
+      description: Other apps, settings or workarounds, and where they fall short.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gestures
+        - Snapping
+        - Settings
+        - Onboarding and permissions
+        - Devices and displays
+        - Installation and updates
+        - Documentation
+        - Something else
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Taking part
+      options:
+        - label: I would be willing to help build or test this.
+          required: false

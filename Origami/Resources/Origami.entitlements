@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+	Origami is distributed with Developer ID, outside the Mac App Store, and is
+	not sandboxed: a sandboxed app cannot move or resize other apps' windows.
+
+	Nothing else is needed. Accessibility is a user-granted permission, not an
+	entitlement. MultitouchSupport is an Apple-signed system framework, so it
+	loads under the hardened runtime's library validation without an exception.
+	Sparkle needs no entitlements in a non-sandboxed app.
+-->
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<false/>
+</dict>
+</plist>

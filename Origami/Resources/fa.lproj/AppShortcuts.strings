@@ -1,0 +1,9 @@
+/* Phrases that run Origami's Shortcuts actions from Siri and Spotlight.
+   Each key is an English phrase in Origami/Intents/OrigamiShortcuts.swift.
+   Keep ${applicationName}: the system puts the app's name there. */
+
+"Pause ${applicationName}" = "توقف موقت ${applicationName}";
+"Resume ${applicationName}" = "ازسرگیری ${applicationName}";
+"Toggle ${applicationName}" = "تغییر وضعیت ${applicationName}";
+"Get ${applicationName} status" = "دریافت وضعیت ${applicationName}";
+"Is ${applicationName} on" = "آیا ${applicationName} روشن است";

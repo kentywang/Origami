@@ -1,0 +1,113 @@
+name: CI
+
+# Builds and tests with ad-hoc signing. Uses no secrets, so it is safe to run
+# on pull requests from forks.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  # Never cancel a run on master: a cancelled run shows as a failure there.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  build-and-test:
+    name: Build and test
+    # A pull request from a branch of this repository is already covered by
+    # the push event; run the pull_request event only for forks.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Select the newest Xcode
+        run: |
+          # Build with the newest installed Xcode so the app is linked against
+          # the current macOS SDK, and record which one it was.
+          newest="$(find /Applications -maxdepth 1 -name 'Xcode_*.app' ! -iname '*beta*' | sort -V | tail -n 1)"
+          if [[ -n "$newest" ]]; then sudo xcode-select -s "$newest"; fi
+          echo "::notice title=Toolchain::$(xcodebuild -version | tr '\n' ' ')with macOS SDK $(xcrun --sdk macosx --show-sdk-version), on macOS $(sw_vers -productVersion). Installed: $(find /Applications -maxdepth 1 -iname 'Xcode*' -exec basename {} \; | sort -V | tr '\n' ' ')"
+
+      - name: Show toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+
+      - name: Generate project
+        run: make project
+
+      - name: Build (Debug)
+        run: make build 2>&1 | scripts/ci-annotate.sh
+
+      - name: Test
+        run: make test 2>&1 | scripts/ci-annotate.sh
+
+      - name: Build (Release, universal)
+        run: |
+          make build CONFIGURATION=Release 2>&1 | scripts/ci-annotate.sh
+          archs="$(lipo -archs build/DerivedData/Build/Products/Release/Origami.app/Contents/MacOS/Origami)"
+          echo "architectures: $archs"
+          [[ "$archs" == *arm64* && "$archs" == *x86_64* ]]
+
+      - name: Check the app can load on macOS 12
+        run: |
+          # The compiler checks API availability. This checks the two things
+          # it does not: the minimum version recorded in the binary, and that
+          # frameworks macOS 12 does not have (AppIntents) are weak-linked, so
+          # the app still launches without them.
+          binary=build/DerivedData/Build/Products/Release/Origami.app/Contents/MacOS/Origami
+          for arch in arm64 x86_64; do
+            commands="$(otool -arch "$arch" -l "$binary")"
+            minimum="$(awk '/LC_BUILD_VERSION/ {b=1} b && $1 == "minos" {print $2; exit}' <<<"$commands")"
+            weak="$(awk '/LC_LOAD_WEAK_DYLIB/ {w=1} /LC_LOAD_DYLIB/ {w=0} w && $1 == "name" {print $2}' <<<"$commands")"
+            strong="$(awk '/LC_LOAD_WEAK_DYLIB/ {s=0} /LC_LOAD_DYLIB/ {s=1} s && $1 == "name" {print $2}' <<<"$commands")"
+            echo "$arch: minimum macOS $minimum"
+            echo "weak-linked:"; echo "$weak"
+            echo "required:"; echo "$strong"
+            [[ "$minimum" == 12.* ]]
+            [[ "$strong" != *AppIntents* ]]
+          done
+          echo "::notice title=Minimum macOS::$minimum. Weak-linked: $(tr '\n' ' ' <<<"$weak")"
+
+  scripts:
+    name: Check scripts
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+
+      - name: Python syntax
+        run: python3 -m py_compile scripts/check-strings.py scripts/release-notes.py
+
+      - name: Release notes from the changelog
+        run: python3 scripts/release-notes.py --self-test
+
+      - name: Translations
+        run: python3 scripts/check-strings.py

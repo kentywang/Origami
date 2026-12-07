@@ -1,0 +1,52 @@
+Origami
+=======
+
+Origami is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License, version 3, as published by the Free
+Software Foundation. It is distributed WITHOUT ANY WARRANTY; without even the
+implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. The
+full licence text is in the file LICENSE.
+
+Copyright holders
+-----------------
+
+  Copyright (c) 2017 Kenty Wang
+      The original Origami. https://github.com/kentywang/Origami
+
+  Copyright (c) 2026 Ariorad Moniri and the Origami contributors
+      Origami 2.0 and later. https://github.com/ArioMoniri/Origami
+
+Each contributor keeps the copyright in their own contributions. The
+repository history records who wrote what.
+
+Third-party components
+----------------------
+
+ModMove
+  Copyright (c) 2015 Keith Smiley (http://keith.so)
+  Licence: MIT. The full text is in the file ModMoveLicense.
+  https://github.com/keith/ModMove
+  The original Origami was built on ModMove, and Origami contains code derived
+  from it.
+
+MultitouchSupport declarations
+  Copyright (c) 2017 Johan Nordberg
+  https://github.com/jnordberg/FingerMgmt
+  The C declarations in Origami/Input/MultiTouch.h, which describe Apple's
+  private MultitouchSupport framework, come from Johan Nordberg's work. See the
+  header of that file.
+
+Sparkle
+  Copyright (c) 2006-2013 Andy Matuschak, and the Sparkle Project contributors
+  Licence: MIT, with further notices for the components Sparkle itself
+  includes. The authoritative text is Sparkle's own LICENSE file:
+  https://github.com/sparkle-project/Sparkle/blob/2.x/LICENSE
+  Sparkle is not part of this source tree. It is fetched at build time and
+  included in release builds, where it provides automatic updates.
+
+Apple frameworks
+----------------
+
+Origami links against frameworks that are part of macOS, including the private
+MultitouchSupport framework. They are not distributed with Origami and remain
+the property of Apple Inc.

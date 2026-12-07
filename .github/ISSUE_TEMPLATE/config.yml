@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/kentywang/Origami/security/advisories/new
+    about: Please report security problems privately, not as a public issue.
+  - name: Troubleshooting and uninstalling
+    url: https://github.com/kentywang/Origami/blob/master/SUPPORT.md
+    about: Common problems and their fixes. Worth a look before filing a bug.
