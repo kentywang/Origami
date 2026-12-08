@@ -1,0 +1,132 @@
+# XcodeGen spec. Origami.xcodeproj is generated from this file and is not
+# committed:
+#
+#   brew install xcodegen
+#   make project        # or: xcodegen generate
+#
+# The defaults build with no Apple account and no secrets (ad-hoc signing).
+# Release signing, notarization and the Sparkle update feed are layered on top
+# by the release scripts (scripts/build-dmg.sh, .github/workflows/release.yml).
+
+name: Origami
+
+options:
+  bundleIdPrefix: com.kentywang
+  deploymentTarget:
+    macOS: "12.0"
+  createIntermediateGroups: true
+  # English is the source language of the String Catalog
+  # Origami/Resources/Localizable.xcstrings. XcodeGen adds it and the *.lproj
+  # folders as resources and reads the project's known regions from the
+  # languages they contain. Adding a language is described under Translating
+  # in CONTRIBUTING.md.
+  developmentLanguage: en
+
+packages:
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.6.0
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "12.0"
+    # Version shown to users, and the build number Sparkle compares. The release
+    # workflow overrides both: MARKETING_VERSION from the tag and
+    # CURRENT_PROJECT_VERSION from the commit count, so it always increases.
+    MARKETING_VERSION: "2.2.1"
+    CURRENT_PROJECT_VERSION: "1"
+    # Universal binary (arm64 + x86_64). Debug builds only the active
+    # architecture for speed.
+    ARCHS: $(ARCHS_STANDARD)
+    # Ad-hoc signing ("-") so the project builds on any Mac and on CI with no
+    # certificate. Release builds are re-signed with Developer ID by
+    # scripts/build-dmg.sh.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    PROVISIONING_PROFILE_SPECIFIER: ""
+  configs:
+    Debug:
+      ONLY_ACTIVE_ARCH: "YES"
+    Release:
+      ONLY_ACTIVE_ARCH: "NO"
+
+targets:
+  Origami:
+    type: application
+    platform: macOS
+    deploymentTarget: "12.0"
+    sources:
+      - path: Origami
+        excludes:
+          - Resources/Origami.entitlements
+    dependencies:
+      - package: Sparkle
+    # The notes for this version, cut from CHANGELOG.md with their heading
+    # (for the release date), travel inside the app so its What's New window
+    # can say what changed even when the update did not come through the
+    # built-in updater (Homebrew, a manual download, or an update from a
+    # version older than the window).
+    postBuildScripts:
+      - name: Bundle release notes
+        basedOnDependencyAnalysis: false
+        script: |
+          version="${MARKETING_VERSION%%-*}"
+          out="${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/ReleaseNotes.md"
+          mkdir -p "$(dirname "$out")"
+          /usr/bin/python3 "${SRCROOT}/scripts/release-notes.py" "$version" --format md --heading > "$out" 2>/dev/null || : > "$out"
+    settings:
+      base:
+        ENABLE_USER_SCRIPT_SANDBOXING: "NO"
+        PRODUCT_NAME: Origami
+        PRODUCT_BUNDLE_IDENTIFIER: com.kentywang.Origami
+        INFOPLIST_FILE: Origami/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: "NO"
+        CODE_SIGN_ENTITLEMENTS: Origami/Resources/Origami.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_OBJC_BRIDGING_HEADER: Origami/Input/Origami-Bridging-Header.h
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+        # MultitouchSupport is a private framework. The SDK ships a link stub
+        # for it; weak-link so the app still launches (and can report the
+        # problem) if a future macOS removes or renames the framework.
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SDKROOT)/System/Library/PrivateFrameworks"
+        OTHER_LDFLAGS: "$(inherited) -weak_framework MultitouchSupport"
+        # Sparkle. Info.plist reads these as $(ORIGAMI_APPCAST_URL) and
+        # $(ORIGAMI_SPARKLE_PUBLIC_KEY). Both are empty here, so local and CI
+        # builds have no update feed: the updater stays off and the app says
+        # that updates are not available in this build. A release build
+        # passes the feed URL (the appcast.xml uploaded to the repository's
+        # latest GitHub Release) and the base64 EdDSA public key printed by
+        # Sparkle's generate_keys. An app built without the key cannot
+        # verify, and therefore will not install, updates.
+        ORIGAMI_APPCAST_URL: ""
+        ORIGAMI_SPARKLE_PUBLIC_KEY: ""
+      configs:
+        Debug:
+          # Off in Debug: library validation would stop the ad-hoc signed
+          # test bundle from loading into the app when running unit tests.
+          ENABLE_HARDENED_RUNTIME: "NO"
+        Release:
+          ENABLE_HARDENED_RUNTIME: "YES"
+          # No get-task-allow in shipped builds; notarization rejects it.
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: "NO"
+    scheme:
+      testTargets:
+        - OrigamiTests
+      gatherCoverageData: true
+
+  OrigamiTests:
+    type: bundle.unit-test
+    platform: macOS
+    deploymentTarget: "12.0"
+    sources:
+      - path: OrigamiTests
+    dependencies:
+      # Makes Origami.app the test host: XcodeGen derives TEST_HOST from this.
+      - target: Origami
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kentywang.OrigamiTests
+        GENERATE_INFOPLIST_FILE: "YES"
+        BUNDLE_LOADER: $(TEST_HOST)

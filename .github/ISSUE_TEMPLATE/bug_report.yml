@@ -1,0 +1,115 @@
+name: Bug report
+description: Something in Origami does not work as it should.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. Please check SUPPORT.md and search existing issues first.
+        If this is a security problem, do not file it here. Follow SECURITY.md instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you saw instead.
+      placeholder: |
+        1. Hold ⌥⌘ over a Terminal window
+        2. Spread two fingers
+        3. The window slides left instead of growing
+    validations:
+      required: true
+  - type: input
+    id: origami-version
+    attributes:
+      label: Origami version
+      description: Menu-bar icon › About Origami.
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: input
+    id: macos-version
+    attributes:
+      label: macOS version
+      description: Apple menu › About This Mac.
+      placeholder: "15.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: architecture
+    attributes:
+      label: Mac
+      options:
+        - Apple silicon
+        - Intel
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: trackpad
+    attributes:
+      label: Trackpad
+      multiple: true
+      options:
+        - Built-in trackpad
+        - Magic Trackpad
+        - Other or third-party
+        - No trackpad
+    validations:
+      required: true
+  - type: input
+    id: target-app
+    attributes:
+      label: App whose window was affected
+      description: Leave blank if it happens with every app.
+      placeholder: "Terminal"
+  - type: dropdown
+    id: displays
+    attributes:
+      label: Displays
+      options:
+        - One display
+        - More than one display
+    validations:
+      required: true
+  - type: dropdown
+    id: frequency
+    attributes:
+      label: How often does it happen?
+      options:
+        - Every time
+        - Sometimes
+        - Once
+    validations:
+      required: true
+  - type: textarea
+    id: settings
+    attributes:
+      label: Settings that differ from the defaults
+      description: For example the keys to hold, the speeds, snap to edges, ignored apps.
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics and crash report
+      description: >-
+        In Origami, open Settings › General › Diagnostics, press Copy Diagnostics and paste here.
+        If Origami crashed, press Show in Finder there and drag the newest crash report into this box.
+        Read both first: share them only if you are happy to. This issue is public.
+      placeholder: |
+        Origami 2.1.2 (412)
+        macOS 15.2 (24C101)
+        …
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots or a screen recording can help a lot.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
+        - label: I am running the latest release.
+          required: false

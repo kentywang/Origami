@@ -13,6 +13,16 @@ Hold down <kbd>⌥ Option</kbd> and <kbd>⌘ Command</kbd> and use one finger to
 ### Download
 The latest build can be found under [releases](https://github.com/kentywang/Origami/releases/).
 
+### Building
+Origami needs macOS 12 or later and builds with a current Xcode (I use Xcode 26). The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+
+```sh
+brew install xcodegen
+make project   # generate Origami.xcodeproj
+make build     # build the app (ad-hoc signed, no Apple account needed)
+make test      # run the unit tests
+```
+
 ### Acknowledgments
 Thanks goes to [jnordberg](https://github.com/jnordberg) for building a solution to retrieve raw multitouch data from the trackpad and also for building a [great visualization app](https://github.com/jnordberg/FingerMgmt) for the data that came in super handy for sensitivity tuning and debugging.
 
