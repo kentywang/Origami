@@ -14,7 +14,7 @@ Hold down <kbd>⌥ Option</kbd> and <kbd>⌘ Command</kbd> and use one finger to
 The latest build can be found under [releases](https://github.com/kentywang/Origami/releases/).
 
 ### Building
-Origami needs macOS 12 or later and is built with Xcode 15 or later. The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
+Origami needs macOS 12 or later and builds with a current Xcode (I use Xcode 26). The Xcode project is generated from `project.yml` with [XcodeGen](https://github.com/yonaskolb/XcodeGen):
 
 ```sh
 brew install xcodegen
